@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>破云·吞海｜刑侦案件模拟器</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:#12161c;color:#e2e6eb;padding:12px;line-height:1.65;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  }
+  .container{max-width:1080px;margin:0 auto;background:#1b2129;border:1px solid #333b48;border-radius:12px;padding:16px;min-height:85vh;}
+  h1{font-size:20px;text-align:center;color:#cad4e2;margin-bottom:6px;letter-spacing:1px;}
+  .sub{text-align:center;color:#7d8899;font-size:12px;margin-bottom:16px;}
+  h3{font-size:15px;color:#a9b8cc;margin-bottom:10px;font-weight:600;}
+  .box{background:#242b36;border:1px solid #3a4454;border-radius:10px;padding:14px;margin:12px 0;}
+  .btnbar{display:flex;flex-wrap:wrap;gap:8px;}
+  button{
+    background:#2b548c;color:#fff;border:none;border-radius:6px;
+    padding:9px 14px;font-size:14px;cursor:pointer;transition:background .15s;
+  }
+  button:hover{background:#3868ad;}
+  button:active{background:#1f3f6a;}
+  button:disabled{background:#3a3f48;color:#7b828d;cursor:not-allowed;}
+  button.ghost{background:#39424f;}
+  button.ghost:hover{background:#48545f;}
+  button.danger{background:#8c2f2f;}
+  button.danger:hover{background:#a33a3a;}
+  select,textarea{
+    width:100%;background:#1b2129;color:#e2e6eb;border:1px solid #444f60;
+    border-radius:6px;padding:10px;font-size:14px;margin:6px 0;font-family:inherit;
+  }
+  textarea{min-height:76px;resize:vertical;}
+  .log{
+    background:#14181f;border:1px solid #2e3642;border-radius:6px;padding:12px;
+    min-height:180px;max-height:340px;overflow-y:auto;white-space:pre-wrap;
+    font-size:13.5px;color:#c3ccd8;
+  }
+  .log p{margin-bottom:7px;}
+  .log .t{color:#6d7b8c;font-size:12px;}
+  .log .hi{color:#e6c26a;}
+  .log .good{color:#6fcf97;}
+  .log .bad{color:#e07b7b;}
+  .status{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:#9fb0c4;}
+  .status b{color:#dbe4ef;font-weight:600;}
+  .item-tag{
+    display:inline-block;background:#2c405c;border:1px solid #3d5b80;color:#cfe0f5;
+    padding:3px 9px;border-radius:4px;margin:4px 4px 0 0;font-size:12.5px;
+  }
+  .item-tag.locked{background:#2a2f38;border-color:#3a414b;color:#78808c;}
+  .clue{background:#1e242d;border:1px solid #333c49;border-radius:8px;padding:10px;margin:8px 0;}
+  .clue .cn{color:#e6c26a;font-size:14px;font-weight:600;margin-bottom:4px;}
+  .clue .cd{color:#b6c2d1;font-size:13.5px;}
+  .panel{background:#20262f;border:1px solid #3a4454;border-radius:10px;padding:14px;margin:12px 0;}
+  .panel h3{color:#e6c26a;}
+  .hint{color:#79879a;font-size:12.5px;margin-top:6px;}
+  .hidden{display:none !important;}
+  .ending{white-space:pre-wrap;color:#d9e2ee;font-size:14px;}
+  hr{border:none;border-top:1px solid #333b48;margin:14px 0;}
+  @media (max-width:600px){
+    body{padding:8px;}
+    .container{padding:12px;border-radius:10px;}
+    h1{font-size:17px;}
+    button{padding:8px 11px;font-size:13px;flex:1 1 auto;min-width:0;}
+    .status{gap:8px;font-size:12.5px;flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📂 破云 · 吞海｜刑侦案件模拟系统</h1>
+  <p class="sub">取材于淮上《破云》《破云2：吞海》· 同人向推演，非官方</p>
+
+  <!-- ============ 开场：选角 ============ -->
+  <section id="scene-start">
+    <div class="box">
+      <h3>欢迎进入案件管理模拟器</h3>
+      <p style="color:#b6c2d1;font-size:13.5px;">
+        本模拟器还原《破云》《吞海》主线：五〇二剧毒冻尸案、六一九血衣绑架案、一一八乌毒凶杀案、一零零九缉毒爆炸案，以及蓝金毒网与黑桃K、红心Q、铆钉、方片J、草花A四条暗线。
+      </p>
+      <p class="hint">请选择你的刑侦化身，不同身份解锁专属线索、分支剧情与不同结局。</p>
+      <br>
+      <label style="font-size:14px;color:#9fb0c4;">选择扮演角色：</label>
+      <select id="roleSel">
+        <option value="">-- 请选择 --</option>
+        <option value="jianning">建宁刑侦侦察员（原创化身，建宁市局）</option>
+        <option value="yanfeng">严峫｜建宁市刑侦支队副支队长</option>
+        <option value="jiangting">江停｜前恭州禁毒第二支队长（陆成江）</option>
+        <option value="buchonghua">步重华｜津海市刑侦支队副支队长</option>
+        <option value="wuyu">吴雩｜卧底十二年，代号「画师」</option>
+      </select>
+      <div class="btnbar" style="margin-top:12px;">
+        <button onclick="gameStart()">▶ 开始案件调查</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 主界面 ============ -->
+  <section id="scene-main" class="hidden">
+    <div class="box">
+      <div class="status">
+        <span>当前身份：<b id="myRoleName">—</b></span>
+        <span>案件进度：<b id="progressText">0%</b></span>
+        <span>当前卷宗：<b id="stageText">—</b></span>
+        <span>分支状态：<b id="branchState">正常调查</b></span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>📋 操作面板</h3>
+      <div class="btnbar">
+        <button onclick="openDossier()">翻阅卷宗档案</button>
+        <button onclick="searchEvidence()">现场搜集物证</button>
+        <button onclick="openCombine()">线索合成推演</button>
+        <button onclick="openInterrogate()">审讯嫌疑人</button>
+        <button onclick="inputKeyClue()">检索关键线索/人物</button>
+        <button onclick="showInventory()">我的线索物证库</button>
+        <button onclick="nextStep()">推进调查时间线</button>
+        <button onclick="checkEnding()">判定结局</button>
+        <button class="danger" onclick="resetGame()">重新开局</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>📜 调查日志</h3>
+      <div class="log" id="gameLog"></div>
+    </div>
+
+    <div class="box">
+      <h3>🔍 关键人物 / 线索检索</h3>
+      <textarea id="keyInput" placeholder="可输入：黑桃K、闻劭、红心Q、江停、铆钉、蓝金、1009、方片J、金杰、草花A、吴吞、502冻尸、619血衣、118乌毒、雅志园701、岳广平、秦川、画师、吴雩、骷髅案……"></textarea>
+      <p class="hint">输入后点上方「检索关键线索/人物」；部分检索可直接换取新线索。</p>
+    </div>
+
+    <!-- 卷宗 -->
+    <div id="dossierPanel" class="panel hidden">
+      <h3>卷宗档案室</h3>
+      <div id="dossierContent"></div>
+      <div class="btnbar"><button class="ghost" onclick="closePanel('dossierPanel')">关闭卷宗</button></div>
+    </div>
+
+    <!-- 审讯 -->
+    <div id="interrogatePanel" class="panel hidden">
+      <h3>审讯室</h3>
+      <select id="suspectSel"></select>
+      <div id="interrContent" style="margin:8px 0;"></div>
+      <div class="btnbar">
+        <button onclick="doInterrogate()">发起审讯</button>
+        <button class="ghost" onclick="closePanel('interrogatePanel')">离开审讯室</button>
+      </div>
+    </div>
+
+    <!-- 物证库 -->
+    <div id="invPanel" class="panel hidden">
+      <h3>线索 & 物证仓库</h3>
+      <div id="invContent"></div>
+      <div class="btnbar"><button class="ghost" onclick="closePanel('invPanel')">关闭</button></div>
+    </div>
+
+    <!-- 合成 -->
+    <div id="combinePanel" class="panel hidden">
+      <h3>线索合成推演</h3>
+      <p class="hint">选择两条已掌握的线索进行合并推理。部分关键真相必须合成才能解锁。</p>
+      <select id="c1"></select>
+      <select id="c2"></select>
+      <div id="combineResult" style="margin:8px 0;"></div>
+      <div class="btnbar">
+        <button onclick="doCombine()">执行合成推演</button>
+        <button class="ghost" onclick="closePanel('combinePanel')">关闭</button>
+      </div>
+    </div>
+
+    <!-- 结局 -->
+    <div id="endingPanel" class="panel hidden">
+      <h3 id="endingTitle">结局</h3>
+      <div class="ending" id="endingContent"></div>
+      <div class="btnbar" style="margin-top:12px;">
+        <button onclick="closePanel('endingPanel')">继续调查</button>
+        <button class="danger" onclick="resetGame()">重新开局</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================
+   破云·吞海 刑侦案件模拟器  —— 逻辑层
+   ========================================================= */
+var $ = function (id) { return document.getElementById(id); };
+
+/* ---------- 1. 角色 ---------- */
+var roleInfo = {
+  jianning: {
+    name: "建宁刑侦侦察员",
+    init: ["c01"],
+    desc: "普通侦察员，没有旧案记忆，只能靠物证一步步拼出真相；隐藏线索必须靠合成与卷宗解锁。",
+    branch: "正常调查"
+  },
+  yanfeng: {
+    name: "严峫｜建宁市刑侦副支队长",
+    init: ["c01", "c05", "c20"],
+    desc: "建宁内部权限高，现场勘查记录与监控调取一路绿灯；恭州旧案需要向吕局逐步申调。",
+    branch: "建宁权限全开"
+  },
+  jiangting: {
+    name: "江停｜前恭州禁毒第二支队长",
+    init: ["c17", "c18"],
+    desc: "开局即持有恭州旧案的记忆碎片，部分线索直接解锁；但身份本身就是最大的雷，存在心理误导分支。",
+    branch: "记忆碎片已解锁"
+  },
+  buchonghua: {
+    name: "步重华｜津海市刑侦支队副支队长",
+    init: ["c11", "c27"],
+    desc: "擅长连环暴力案件，津海骷髅案与暗网线索引流；对恭州蓝金信息初始较少。",
+    branch: "津海并案中"
+  },
+  wuyu: {
+    name: "吴雩｜卧底十二年·代号「画师」",
+    init: ["c27", "c28"],
+    desc: "缅川毒网与暗网渠道情报远超常人，边境线上的名字你几乎都认得。",
+    branch: "边境情报网在线"
+  }
+};
+
+/* ---------- 2. 线索库 ---------- */
+/* vol: 0=502 1=619 2=118 3=1009  9=合成/支线 */
+var CLUES = {
+  c01: { name: "五〇二室剧毒冻尸", vol: 0, text: "建宁城东某居民楼 502 室，卧室冷柜内发现一具被深度冷冻的男性尸体。低温彻底扰乱了死亡时间推定，尸表无外伤，初步判断为剧毒致死。" },
+  c02: { name: "死者身份：地下钱庄掮客", vol: 0, text: "死者周某，长期替境外资金做洗白与走账，账户流水与多家空壳公司相连，其中一家登记地址指向城郊化工仓储区。" },
+  c03: { name: "冷柜改动记录与第二人在场痕迹", vol: 0, text: "冷柜压缩机的启动记录被人工改写过，室内检出两组不同鞋底花纹；现场曾被专业清理，唯独踢脚线夹缝漏了一处。" },
+  c04: { name: "蓝金微量残留", vol: 0, text: "死者指甲缝与冷柜密封条内检出极微量的新型合成品残留，实验室初判为第三代高纯度致幻成瘾物——黑市称「蓝金」。这是建宁第一次出现实物。" },
+  c05: { name: "监控盲区与戴帽男子", vol: 0, text: "案发前四十分钟，小区三处监控被同步调偏角度。残存画面里有个戴棒球帽的男子进楼，步态从容，左手腕有旧烧伤瘢痕。" },
+
+  c06: { name: "六一九血衣绑架案", vol: 1, text: "附中门口一辆出租车后座被塞进一件染血校服，血迹不属于任何已登记失踪学生。三小时后，家长接到声称「孩子在我手上」的电话。" },
+  c07: { name: "被绑学生：冯宇光", vol: 1, text: "失踪学生冯宇光，成绩优异，父亲是本地小企业主。绑匪索要的数额精确到个位，显然掌握了家庭全部资产细节——信息只可能来自内部。" },
+  c08: { name: "变声器与模拟警笛", vol: 1, text: "赎金电话使用变声器，背景音被人为混入警笛采样，用来制造「警方已介入」的压迫感。声纹分析显示通话者刻意压低声线，反侦察训练痕迹明显。" },
+  c09: { name: "血衣化学残留与 502 同源", vol: 1, text: "校服血迹中混有与 502 冻尸现场同批次的化工溶剂残留。两案不是模仿，是同一条供应链上的两次交付。" },
+  c10: { name: "城郊废弃纺织厂藏匿点", vol: 1, text: "按溶剂批次倒查，锁定城郊废弃纺织厂。厂房内发现拘禁痕迹、一次性餐盒与遥控起爆元件包装残片，人已转移。" },
+
+  c11: { name: "一一八乌毒凶杀", vol: 2, text: "药材商陈某死于自家库房，初检乌头碱中毒，但摄入途径不明。库房账册给出了方向：某种「辅料」长期以药材名义进出。" },
+  c12: { name: "地下制毒工场：蓝金提纯线", vol: 2, text: "顺药材渠道打掉一处地下工场，反应釜、低温结晶设备齐全。这不是土法作坊，是有化工专业背景的人设计的提纯线。" },
+  c13: { name: "账本残页：批次与代号", vol: 2, text: "账本残页以扑克牌点数标注层级，出现「K」「Q」「J」「A」四类代号；蓝金批次编号规则与境外实验室出货一致。落款处有一个被撕掉一半的私人印章。" },
+  c14: { name: "方片J 指纹：金杰", vol: 2, text: "工场遗留扳手提取到完整指纹，比对命中金杰——黑桃K的得力下属，职业杀手，擅长爆破与清除障碍，代号方片J。" },
+  c15: { name: "改装越野车与遥控起爆装置", vol: 2, text: "厂区外截获改装越野车，底盘夹层藏有遥控起爆模块与塑性炸药，制作手法与三年前恭州爆炸案现场残留高度相似。" },
+
+  c16: { name: "一零零九塑料厂爆炸档案", vol: 3, text: "三年前恭州，1009 缉毒行动在塑料厂收网时发生连环爆炸，十四名缉毒警殉职。行动总指挥江停重伤昏迷，三年后奇迹苏醒，随即被列为怀疑对象。" },
+  c17: { name: "生态园围剿计划原本", vol: 3, text: "原始计划书显示，1009 的真正目标是塑料厂与生态园两处同时收网；行动前七十二小时，围捕点位被外部精确知晓，唯一可能泄密的环节在指挥链内部。" },
+  c18: { name: "加密指令上的红指甲油刮痕", vol: 3, text: "红心Q发给警方卧底「铆钉」的加密指令上留有一道红色指甲油刮印。金三角一带长期流传「红心Q是女人」，而这道刮痕让黑桃K反推出：红心Q与警方高层已经联手。" },
+  c19: { name: "岳广平遇害卷宗", vol: 3, text: "原恭州副市长兼公安局长岳广平在家中中毒身亡，现场被处理得极干净。案卷备注一行小字：报案人为其子秦川，建宁市禁毒支队副支队长。" },
+  c20: { name: "雅志园 701 门框指纹", vol: 3, text: "建宁雅志园 701 安全屋门框上检出江停（化名陆成江）指纹。门锁无撬动痕迹，指纹位置却在门框内侧高处——更像是被人拎着手指按上去的。" },
+
+  c21: { name: "【合成】黑桃K = 闻劭", vol: 9, text: "蓝金残留与账本批次交叉比对后指向同一个人：毒贩世家继承人闻劭，留学期间建立实验室研制出第三代毒品蓝金，代号黑桃K。他与其父吴吞早已决裂，父子互噬。" },
+  c22: { name: "【合成】红心Q = 江停", vol: 9, text: "红指甲油刮痕与围剿计划原本对照可知：红心Q从来不是女人，是江停。他以陆成江之名活着，以红心Q之名在暗处走了十年，只为把两代人一起拖下深渊。" },
+  c23: { name: "【合成】铆钉 = 黑桃K本人", vol: 9, text: "1009 档案与岳广平遇害卷宗拼在一起才看得清：警方安插在毒贩内部的线人「铆钉」，就是黑桃K闻劭。他通过社会招考进入恭州市局，卧底的是自己的手下。岳广平向他求证的那一刻，江停就已经被卖掉了。" },
+  c24: { name: "【合成】蓝金供应链源头", vol: 9, text: "提纯线与账本批次共同指向境外实验室，闻劭负责配方与产能，吴吞负责旧渠道与人脉。父子之争把整条供应链撕成两半，也把两座城市拖进了血里。" },
+  c25: { name: "【合成】秦川是内应", vol: 9, text: "岳广平案与雅志园指纹并案：所谓「嫁祸江停」的指纹，是秦川按上去的。他既是岳广平的儿子，也是黑桃K安插在建宁的那颗棋子——弑父那晚，他自己也没能全身而退。" },
+
+  c26: { name: "草花A：吴吞", vol: 9, text: "贩毒集团上一辈首脑，代号草花A，中文名吴吞，闻劭的生父，也是江停少年时的收养人。近年深居缅川一带寺庙，靠旧部遥控渠道。" },
+  c27: { name: "吞海线：骷髅案与「马里亚纳海沟」", vol: 9, text: "津海突发骷髅案，死者遗骸上的符号指向境外暗网电商平台「马里亚纳海沟」，幕后主使代号「鲨鱼」。这条线独立于恭州，却在资金池上与蓝金有过一次交叉。" },
+  c28: { name: "画师：十二年金三角", vol: 9, text: "边境线上流传的代号「画师」，真实身份是吴雩。卧底十二年，回国后以南城分局刑警身份「养老」，履历被人为抹得干干净净。" }
+};
+
+var MAIN_IDS = ["c01","c02","c03","c04","c05","c06","c07","c08","c09","c10",
+                "c11","c12","c13","c14","c15","c16","c17","c18","c19","c20",
+                "c21","c22","c23","c24","c25"];
+
+var STAGES = [
+  { name: "卷一 · 五〇二剧毒冻尸案", pool: ["c01","c02","c03","c04","c05"], need: ["c01","c04"], tip: "冻尸、毒物、蓝金残留——先确认这不是一具普通尸体。" },
+  { name: "卷二 · 六一九血衣绑架案", pool: ["c06","c07","c08","c09","c10"], need: ["c07","c09"], tip: "血衣上的化学残留，把它和 502 焊在一起。" },
+  { name: "卷三 · 一一八乌毒凶杀案", pool: ["c11","c12","c13","c14","c15"], need: ["c12","c14"], tip: "药材渠道背后是提纯线，提纯线背后是代号。注意账本上的印章。" },
+  { name: "卷四 · 一零零九缉毒爆炸案", pool: ["c16","c17","c18","c19","c20"], need: ["c16","c19"], tip: "十四座墓碑、两道指纹、一枚刮痕。旧案就在这里收口。" },
+  { name: "收网 · 破云", pool: [], need: [], tip: "四卷已通，可以判定结局了。" }
+];
+
+/* ---------- 3. 合成规则 ---------- */
+var COMBOS = [
+  { a: "c04", b: "c13", out: "c21", say: "蓝金残留 + 账本批次 → 供应链两端的编号对上了。" },
+  { a: "c18", b: "c17", out: "c22", say: "刮痕 + 围剿原本 → 那个从不在场的人，其实一直在场。" },
+  { a: "c16", b: "c19", out: "c23", say: "旧案档案 + 遇害卷宗 → 线人的名字，从一开始就是假的。" },
+  { a: "c12", b: "c13", out: "c24", say: "提纯线 + 批次账本 → 蓝金不是买来的，是造出来的。" },
+  { a: "c19", b: "c20", out: "c25", say: "遇害卷宗 + 701 指纹 → 指纹是别人替他按上去的。" }
+];
+
+/* ---------- 4. 嫌疑人 ---------- */
+var SUSPECTS = [
+  { id: "jinfeng", name: "冯宇光（六一九案当事人）", req: "c07" },
+  { id: "yanglei", name: "杨媚（陆成江的房东）", req: "c04" },
+  { id: "jinjie", name: "金杰（方片J）", req: "c14" },
+  { id: "wutun", name: "吴吞（草花A）", req: "c12" },
+  { id: "wen", name: "闻劭（疑似黑桃K）", req: "c14" },
+  { id: "qinchuan", name: "秦川（禁毒支队副支队长）", req: "c25" },
+  { id: "lv", name: "吕局（建宁市公安局局长）", req: "c22" },
+  { id: "bch", name: "步重华（津海刑侦）", req: "c27" },
+  { id: "wuyu", name: "吴雩（画师）", req: "c27" }
+];
+
+/* ---------- 5. 检索关键词 ---------- */
+var KEYWORDS = [
+  { k: ["黑桃k","黑桃K","闻劭","黑桃"], text: "黑桃K，毒贩世家继承人，中文名闻劭。留学期间建实验室，带回了第三代毒品「蓝金」的配方。警方档案里他是集团一号人物——但档案没写的是，他还有个身份在警方这边。", give: "c04" },
+  { k: ["红心q","红心Q","红心","红皇后"], text: "红心Q。金三角流传多年的说法是「红心Q是个女人」，这道流言替他挡了十年子弹。真实身份一旦揭开，整个 1009 案都要重写。", give: "c18" },
+  { k: ["铆钉"], text: "「铆钉」——警方安插在毒贩内部的线人，1009 案后宣告殉职。岳广平曾经握着这个名字，以为握着一张底牌。", give: "c16" },
+  { k: ["蓝金","第三代"], text: "蓝金，第三代高纯度合成品，成瘾性极强，黑市上按克计价。建宁第一次见到实物，是在 502 室那具冻尸的指甲缝里。", give: "c04" },
+  { k: ["1009","一零零九","爆炸案","恭州"], text: "三年前的 1009 行动。塑料厂连环爆炸，十四名缉毒警殉职，总指挥江停重伤昏迷。案卷封面上盖着「涉密」，扉页有一行被涂改过的字：围捕点位疑似提前泄露。", give: "c16" },
+  { k: ["方片j","方片J","金杰","j"], text: "方片J，中文名金杰。黑桃K最忠心的执行者，职业杀手，擅长爆破。三年前现场的起爆手法，与他惯用的几乎一模一样。", give: "c14" },
+  { k: ["草花a","草花A","吴吞"], text: "草花A，中文名吴吞。贩毒集团上一辈首脑，闻劭的生父，也是江停少年时的收养人。如今深居缅川，靠旧部遥控渠道。", give: "c26" },
+  { k: ["502","五〇二","冻尸"], text: "502 室。冷冻柜、被改写的压缩机记录、两组鞋印，以及踢脚线夹缝里那一点蓝金。", give: "c01" },
+  { k: ["619","六一九","血衣"], text: "六一九案。一件不属于任何失踪学生的染血校服，一个精确到个位的赎金数额。", give: "c06" },
+  { k: ["118","一一八","乌毒","乌头碱"], text: "一一八案。乌头碱中毒，摄入途径不明。库房账册里那个长期出入的「辅料」，才是这条线的入口。", give: "c11" },
+  { k: ["雅志园","701","安全屋"], text: "雅志园 701 安全屋。门框内侧高处那一枚指纹，位置不对——像是被人拎着手指按上去的。", give: "c20" },
+  { k: ["岳广平"], text: "原恭州市副市长兼公安局长，1009 专案稽查组负责人。他在死前一周已经逼近真相，最后倒下在自己家里，报案人是他的儿子。", give: "c19" },
+  { k: ["秦川"], text: "建宁市禁毒支队副支队长，岳广平之子。父亲的葬礼上他站得笔直，眼睛红得不太正常。", give: "c19" },
+  { k: ["江停","陆成江","江队"], text: "江停，前恭州禁毒第二支队长，1009 行动总指挥，昏迷三年后苏醒。他在建宁用「陆成江」这个名字生活，房东说他夜里从不关灯。", give: "c17" },
+  { k: ["严峫"], text: "建宁市刑侦支队副支队长。破案率 frighteningly 高，脾气比破案率更高。他手里有 502 案的第一手现场记录。" },
+  { k: ["画师","吴雩"], text: "「画师」，边境线上流传十二年的代号。真人叫吴雩，回国后在南城分局做刑警，履历干净得像被人擦过。", give: "c28" },
+  { k: ["骷髅案","马里亚纳","鲨鱼","暗网"], text: "津海骷髅案。遗骸上的符号指向境外暗网平台「马里亚纳海沟」，平台背后的操盘手代号「鲨鱼」。它和恭州不是一条线，却在同一批资金池里洗过钱。", give: "c27" }
+];
+
+/* ---------- 6. 状态 ---------- */
+var state = null;
+
+function newState(roleKey) {
+  var r = roleInfo[roleKey];
+  var s = {
+    role: roleKey,
+    stage: 0,
+    clues: {},
+    flags: { alarm: false, misdirect: roleKey === "jiangting" },
+    asked: {},
+    searched: 0,
+    logs: []
+  };
+  r.init.forEach(function (id) { s.clues[id] = true; });
+  return s;
+}
+
+/* ---------- 7. 通用 UI ---------- */
+function log(msg, cls) {
+  var box = $("gameLog");
+  var p = document.createElement("p");
+  var t = document.createElement("span");
+  t.className = "t";
+  t.textContent = "[" + (state ? STAGES[state.stage].name.split(" · ")[1] : "序") + "] ";
+  p.appendChild(t);
+  var body = document.createElement("span");
+  if (cls) body.className = cls;
+  body.textContent = msg;
+  p.appendChild(body);
+  box.appendChild(p);
+  box.scrollTop = box.scrollHeight;
+}
+
+function closePanel(id) { $(id).classList.add("hidden"); }
+
+function closeAllPanels() {
+  ["dossierPanel", "interrogatePanel", "invPanel", "combinePanel", "endingPanel"].forEach(function (id) {
+    $(id).classList.add("hidden");
+  });
+}
+
+function progress() {
+  var n = 0;
+  MAIN_IDS.forEach(function (id) { if (state.clues[id]) n++; });
+  return Math.round(n / MAIN_IDS.length * 100);
+}
+
+function refreshStatus() {
+  $("myRoleName").textContent = roleInfo[state.role].name;
+  $("progressText").textContent = progress() + "%";
+  $("stageText").textContent = STAGES[state.stage].name;
+  $("branchState").textContent = branchText();
+}
+
+function branchText() {
+  if (state.flags.alarm) return "已打草惊蛇";
+  if (state.role === "jiangting" && !state.clues.c23) return "心理误导中";
+  if (state.clues.c23 && state.clues.c25) return "真相收口";
+  return roleInfo[state.role].branch;
+}
+
+/* ---------- 8. 开局 / 重置 ---------- */
+function gameStart() {
+  var role = $("roleSel").value;
+  if (!role) { alert("请先选择一个刑侦化身。"); return; }
+  state = newState(role);
+  $("scene-start").classList.add("hidden");
+  $("scene-main").classList.remove("hidden");
+  $("gameLog").innerHTML = "";
+  refreshStatus();
+  log("案件受理。", "good");
+  log(roleInfo[role].desc);
+  log("初始掌握线索 " + Object.keys(state.clues).length + " 条，可在「我的线索物证库」查看。");
+  if (role === "jiangting") {
+    log("记忆碎片被强制唤醒：恭州的雨、塑料厂的火、十四张盖着白布的脸。有些画面，你至今不敢确定是不是自己的。", "bad");
+  }
+  if (role === "wuyu") {
+    log("边境线上的人都认得「画师」。你认得他们每一个，包括那些以为自己藏得很好的。", "hi");
+  }
+  if (role === "buchonghua") {
+    log("津海骷髅案与恭州蓝金在资金池里有过一次交叉。并案申请已提交。", "hi");
+  }
+}
+
+function resetGame() {
+  if (!confirm("确定要重新开局吗？当前调查进度将全部清空。")) return;
+  state = null;
+  closeAllPanels();
+  $("scene-main").classList.add("hidden");
+  $("scene-start").classList.remove("hidden");
+  $("roleSel").value = "";
+  $("keyInput").value = "";
+  $("gameLog").innerHTML = "";
+}
+
+/* ---------- 9. 搜集物证 ---------- */
+function searchEvidence() {
+  if (!state) return;
+  var st = STAGES[state.stage];
+  if (!st || st.pool.length === 0) {
+    log("四卷卷宗已全部打开。剩下的答案不在现场，在人的嘴里——去审讯，或者做线索合成。", "hi");
+    return;
+  }
+  var found = null;
+  for (var i = 0; i < st.pool.length; i++) {
+    if (!state.clues[st.pool[i]]) { found = st.pool[i]; break; }
+  }
+  if (!found) {
+    log("本卷现场已勘查完毕，没有新的物证。可以「推进调查时间线」了。", "hi");
+    return;
+  }
+  state.clues[found] = true;
+  state.searched++;
+  log("＋物证：" + CLUES[found].name, "good");
+  log(CLUES[found].text);
+  // 角色专属提示
+  if (found === "c15" && state.role === "buchonghua") {
+    log("步重华的判断：这套起爆逻辑不是临时改的，是某个匠人的固定手艺。津海那几起案子，也是这只手。", "hi");
+  }
+  if (found === "c04" && state.flags.misdirect) {
+    log("（脑内有个声音说：蓝金这条线，你早就见过。但你不敢确信，那是记忆还是有人在往里塞东西。）", "bad");
+  }
+  refreshStatus();
+}
+
+/* ---------- 10. 卷宗 ---------- */
+function openDossier() {
+  if (!state) return;
+  closeAllPanels();
+  var html = "";
+  for (var i = 0; i < STAGES.length; i++) {
+    var st = STAGES[i];
+    var opened = i <= state.stage;
+    html += '<div class="clue"><div class="cn">' + st.name + (opened ? "" : "　🔒 未启封") + '</div>';
+    html += '<div class="cd">' + (opened ? st.tip : "达成上一卷的推进条件后自动启封。") + "</div>";
+    if (opened && st.pool.length) {
+      html += '<div style="margin-top:8px;">';
+      st.pool.forEach(function (id) {
+        var got = !!state.clues[id];
+        html += '<span class="item-tag' + (got ? "" : " locked") + '">' + (got ? CLUES[id].name : "？？？") + "</span>";
+      });
+      html += "</div>";
+    }
+    html += "</div>";
+  }
+  html += '<div class="hint">未解锁的条目会显示为「？？？」。合成线索不列在卷宗里，需要你自己推。</div>';
+  $("dossierContent").innerHTML = html;
+  $("dossierPanel").classList.remove("hidden");
+}
+
+/* ---------- 11. 物证库 ---------- */
+function showInventory() {
+  if (!state) return;
+  closeAllPanels();
+  var ids = Object.keys(state.clues);
+  if (!ids.length) { $("invContent").innerHTML = '<div class="hint">物证库是空的。</div>'; }
+  else {
+    var html = "";
+    ids.sort();
+    ids.forEach(function (id) {
+      var c = CLUES[id];
+      html += '<div class="clue"><div class="cn">' + c.name + "　<span style='color:#7d8899;font-size:12px;'>" + (c.vol === 9 ? "推演结论" : "第" + (c.vol + 1) + "卷") + "</span></div>";
+      html += '<div class="cd">' + c.text + "</div></div>";
+    });
+    $("invContent").innerHTML = html;
+  }
+  $("invPanel").classList.remove("hidden");
+}
+
+/* ---------- 12. 线索合成 ---------- */
+function openCombine() {
+  if (!state) return;
+  closeAllPanels();
+  var ids = Object.keys(state.clues).sort();
+  if (ids.length < 2) {
+    $("combineResult").textContent = "手里至少要有两条线索才能推演。";
+  } else {
+    $("combineResult").textContent = "";
+  }
+  var opts = '<option value="">-- 选择线索 --</option>';
+  ids.forEach(function (id) {
+    opts += '<option value="' + id + '">' + CLUES[id].name + "</option>";
+  });
+  $("c1").innerHTML = opts;
+  $("c2").innerHTML = opts;
+  $("combinePanel").classList.remove("hidden");
+}
+
+function doCombine() {
+  if (!state) return;
+  var a = $("c1").value, b = $("c2").value;
+  var box = $("combineResult");
+  if (!a || !b) { box.innerHTML = '<span style="color:#e07b7b;">请选择两条线索。</span>'; return; }
+  if (a === b) { box.innerHTML = '<span style="color:#e07b7b;">同一份线索推不出新东西。</span>'; return; }
+  var hit = null;
+  for (var i = 0; i < COMBOS.length; i++) {
+    var c = COMBOS[i];
+    if ((c.a === a && c.b === b) || (c.a === b && c.b === a)) { hit = c; break; }
+  }
+  if (!hit) {
+    box.innerHTML = '<span style="color:#9fb0c4;">两条线索之间没有直接关联。换一组试试。</span>';
+    log("推演无果：" + CLUES[a].name + " × " + CLUES[b].name);
+    return;
+  }
+  if (state.clues[hit.out]) {
+    box.innerHTML = '<span style="color:#9fb0c4;">这条结论你已经掌握过了。</span>';
+    return;
+  }
+  state.clues[hit.out] = true;
+  box.innerHTML = '<div class="clue"><div class="cn">➕ 解锁：' + CLUES[hit.out].name + "</div><div class='cd'>" + CLUES[hit.out].text + "</div></div>";
+  log("推演成功：" + hit.say, "good");
+  log("＋关键真相：" + CLUES[hit.out].name, "hi");
+  if (hit.out === "c23" && state.role === "jiangting") {
+    log("你早就知道这个名字。只是直到现在，你肯承认它。", "bad");
+  }
+  refreshStatus();
+  openCombineRefresh();
+}
+
+function openCombineRefresh() {
+  var ids = Object.keys(state.clues).sort();
+  var cur1 = $("c1").value, cur2 = $("c2").value;
+  var opts = '<option value="">-- 选择线索 --</option>';
+  ids.forEach(function (id) {
+    opts += '<option value="' + id + '">' + CLUES[id].name + "</option>";
+  });
+  $("c1").innerHTML = opts;
+  $("c2").innerHTML = opts;
+  if (ids.indexOf(cur1) >= 0) $("c1").value = cur1;
+  if (ids.indexOf(cur2) >= 0) $("c2").value = cur2;
+}
+
+/* ---------- 13. 审讯 ---------- */
+function openInterrogate() {
+  if (!state) return;
+  closeAllPanels();
+  var opts = '<option value="">-- 选择审讯对象 --</option>';
+  SUSPECTS.forEach(function (s) {
+    if (state.clues[s.req]) {
+      opts += '<option value="' + s.id + '">' + s.name + "</option>";
+    }
+  });
+  $("suspectSel").innerHTML = opts;
+  $("interrContent").innerHTML = '<div class="hint">能提审的人取决于你手上已有的证据。证据不够，人不会开口。</div>';
+  $("interrogatePanel").classList.remove("hidden");
+}
+
+function doInterrogate() {
+  if (!state) return;
+  var id = $("suspectSel").value;
+  if (!id) { $("interrContent").innerHTML = '<span style="color:#e07b7b;">请选择审讯对象。</span>'; return; }
+  var box = $("interrContent");
+  var out = { text: "", give: null, cls: "" };
+
+  switch (id) {
+    case "jinfeng":
+      out.text = "冯宇光缩在椅子上一动不动。「他们说只要我爸把钱打过去就放我走……那个戴帽子的人手上有疤，烫伤的那种，他给我递过水。」\n你记下了那道疤。";
+      out.give = "c10";
+      break;
+    case "yanglei":
+      out.text = "杨媚把围裙攥得皱巴巴。「陆先生住我这儿三年，房租从没迟过。他就是夜里不关灯，有时候半夜站在窗边，一站一宿。我问他看什么，他说看有没有车停超过十分钟。」";
+      out.give = "c20";
+      break;
+    case "jinjie":
+      out.text = "金杰笑了一下，牙齿很白。「你们抓不到他。他从来不自己动手，他只负责决定谁该消失。」\n问到蓝金的来源，他闭嘴了。但问到起爆装置，他下意识看了一眼自己的右手。";
+      out.give = "c15";
+      out.cls = "bad";
+      break;
+    case "wutun":
+      out.text = "隔着缅川的线路，吴吞的声音像磨旧的砂纸。「那个孩子？我养大的。养大了，就要吃我。」\n停顿了很久，他补了一句：「你们要找的不是我，是那个不认爹的。」";
+      out.give = "c26";
+      break;
+    case "wen":
+      if (state.clues.c21) {
+        out.text = "闻劭把双手放在桌上，姿态松弛得近乎礼貌。「严队，或者江队——我该叫你什么？」\n「502 那具尸体不是我杀的。我只是让人把东西送进去，是他自己贪。」\n他说完看了你一眼：「你们查到这里，说明有人把不该说的说了。那个人还好吗？」";
+      } else {
+        out.text = "你手里没有实证，只有直觉。门开的时候，那个人甚至没有意外，只是抬眼看了一下表。\n「严队，」他说，「你来得比我预计的早了两周。」\n他什么都没承认，也什么都没否认。走出那栋楼时，你才反应过来——他记下了你身后每一个人的脸。";
+        state.flags.alarm = true;
+        out.cls = "bad";
+      }
+      break;
+    case "qinchuan":
+      out.text = "秦川摘下金丝眼镜，慢慢擦着。「我爸到最后都不信我。他信一个线人，信了十年。」\n他抬起头，眼睛很亮：「铆钉不是线人。你们早晚会知道。」\n讯问结束后，你在笔录末尾补了一行：其所述与 1009 案卷吻合。";
+      break;
+    case "lv":
+      out.text = "吕局把烟摁熄在杯底。「我谁也不信。上一次信人的那位，现在躺在烈士陵园。」\n「你要查，我给你权。但你要记住，从今天起，你查的每一个人都可能已经在查你。」";
+      break;
+    case "bch":
+      out.text = "步重华把骷髅案的照片摊开。「我们不并案，只交换一条信息：这批蓝金的资金，和『马里亚纳海沟』走的是同一个池子。你们恭州的账，有人替津海洗过。」";
+      out.give = "c27";
+      break;
+    case "wuyu":
+      out.text = "吴雩笑得很温和，温和到你几乎忘了他手上有什么。「我在边境待了十二年。见过太多人把自己当成棋手。」\n他顿了顿：「你们那位黑桃K，最厉害的地方不是狠，是他真的敢把自己当警察用。」";
+      out.give = "c28";
+      break;
+  }
+
+  if (out.give && !state.clues[out.give]) {
+    state.clues[out.give] = true;
+    out.text += "\n\n＋新线索：" + CLUES[out.give].name;
+  }
+  state.asked[id] = (state.asked[id] || 0) + 1;
+  box.innerHTML = '<div class="clue"><div class="cd" style="white-space:pre-wrap;">' + out.text + "</div></div>";
+  log("审讯：" + SUSPECTS.filter(function (s) { return s.id === id; })[0].name, out.cls || "");
+  log(out.text);
+  refreshStatus();
+}
+
+/* ---------- 14. 关键检索 ---------- */
+function inputKeyClue() {
+  if (!state) return;
+  var raw = ($("keyInput").value || "").trim();
+  if (!raw) { alert("请先输入要检索的关键词。"); return; }
+  var low = raw.toLowerCase();
+  var hit = null;
+  for (var i = 0; i < KEYWORDS.length; i++) {
+    var kw = KEYWORDS[i];
+    for (var j = 0; j < kw.k.length; j++) {
+      if (low.indexOf(kw.k[j].toLowerCase()) >= 0) { hit = kw; break; }
+    }
+    if (hit) break;
+  }
+  if (!hit) {
+    log("检索「" + raw + "」：档案库无对应条目。可试试更具体的人名或案号。", "bad");
+    return;
+  }
+  log("检索「" + raw + "」：" + hit.text);
+  if (hit.give && !state.clues[hit.give]) {
+    state.clues[hit.give] = true;
+    log("＋新线索：" + CLUES[hit.give].name, "good");
+    refreshStatus();
+  }
+  $("keyInput").value = "";
+}
+
+/* ---------- 15. 推进时间线 ---------- */
+function nextStep() {
+  if (!state) return;
+  var st = STAGES[state.stage];
+  if (state.stage >= STAGES.length - 1) {
+    log("已经到了收网的时刻。点「判定结局」看看这案子最后落在哪儿。", "hi");
+    return;
+  }
+  var missing = [];
+  st.need.forEach(function (id) { if (!state.clues[id]) missing.push(CLUES[id].name); });
+  if (missing.length) {
+    log("还不能推进。缺少关键物证：" + missing.join("、") + "。", "bad");
+    return;
+  }
+  // 特殊分支：江停角色在未认出铆钉的情况下推进会触发误导提示，但不阻断
+  state.stage++;
+  log("—— 时间线推进：" + STAGES[state.stage].name + " ——", "good");
+  log(STAGES[state.stage].tip);
+  if (state.flags.misdirect && state.stage >= 2 && !state.clues.c23) {
+    log("（有人在你的记忆里动过手。你越查越像自己才是那颗钉子——小心，这不一定是你的判断。）", "bad");
+  }
+  if (state.stage === 4) {
+    log("四卷卷宗全部打开。所有牌已经发完，只剩最后一张没揭牌。", "hi");
+  }
+  refreshStatus();
+}
+
+/* ---------- 16. 结局 ---------- */
+function checkEnding() {
+  if (!state) return;
+  var p = progress();
+  var got = state.clues;
+  var title = "", text = "", type = "";
+
+  var core = got.c21 && got.c22 && got.c23 && got.c25;
+
+  if (state.stage < 4) {
+    log("调查尚未收网（当前 " + p + "%）。先把四卷物证凑齐，再谈结局。", "bad");
+    return;
+  }
+
+  if (core && p >= 90) {
+    title = "结局一 · 天光乍破（真结局）";
+    text =
+      "断崖上的风很大。黑桃K背对深渊，说了一句只有江停听得懂的话——那是十几年前，两个孩子被关在同一间屋子里的暗号。\n\n" +
+      "枪响的时候，被击中的是他手里的起爆器。第二枪才是留给他的。\n\n" +
+      "十四座墓碑后面，被藏了三年的名字终于被念出来：铆钉不是英雄，红心Q不是叛徒，江停是这世上唯一把那盘棋走完的人。\n\n" +
+      "收队那天，天光从云缝里斜下来，落在整条街的警灯上。城市上空的阴云一扫而空。";
+    type = "good";
+  } else if (state.flags.alarm && !got.c21) {
+    title = "结局二 · 打草惊蛇（失败分支）";
+    text =
+      "你在没有任何实证支撑的情况下接触了那个人。三天后，两条下游线索同时断掉，账本上的印章也被磨平了。\n\n" +
+      "建宁的风重新变得安静，安静得像什么都没发生过。504 那具尸体被归入「待查」，卷宗合上时，你听见纸张很轻的一声响。\n\n" +
+      "这案子没有结，只是没人再提。";
+    type = "bad";
+  } else if (state.role === "jiangting" && !got.c23) {
+    title = "结局三 · 红皇后的独白（角色专属）";
+    text =
+      "你始终没能揭下「铆钉」那张皮。你手里的每一份证据都在证明你无罪，却没有一份能证明他是谁。\n\n" +
+      "雨又下起来了。你站在雅志园的窗前，像三年来的每一个夜晚。\n\n" +
+      "楼下那辆车，已经停了超过十分钟。\n\n" +
+      "（提示：把「1009 档案」和「岳广平遇害卷宗」放在一起推演，你会看清那枚钉子到底钉在谁的墙上。）";
+    type = "bad";
+  } else if ((state.role === "wuyu" || state.role === "buchonghua") && got.c28 && p >= 70) {
+    title = "结局四 · 画师归海（吞海支线）";
+    text =
+      "恭州的账结了，津海的海还没平。\n\n" +
+      "「马里亚纳海沟」平台上那串字符最后指向一条船。吴雩站在码头边，把外套脱下来叠好，动作慢得像在告别。\n\n" +
+      "「这次不用十二年。」步重华说。\n\n" +
+      "「嗯。」他答，「这次有人接我。」";
+    type = "good";
+  } else if (p >= 60) {
+    title = "结局五 · 差一步（未竟）";
+    text =
+      "案子破了大半，主犯却始终隔着一层玻璃。你抓到了执行者，抓到了渠道，抓到了账本，唯独没抓到那个在牌桌上从头坐到尾的人。\n\n" +
+      "缺的不是证据，是那句能把所有证据串起来的话。\n\n" +
+      "（当前进度 " + p + "%。试试把关键物证两两合成：蓝金残留×账本、刮痕×围剿计划、爆炸档案×遇害卷宗。）";
+    type = "bad";
+  } else {
+    title = "结局六 · 悬案归档";
+    text =
+      "证据链断了。冻尸、血衣、乌毒、爆炸，四条线各自躺在各自的卷宗里，谁也没有连上谁。\n\n" +
+      "归档的那天，档案员问你要不要加一句备注。你想了想，只写了四个字：尚未结束。\n\n" +
+      "（当前进度 " + p + "%。先把每一卷的物证搜完，再去审讯和合成。）";
+    type = "bad";
+  }
+
+  $("endingTitle").textContent = title;
+  $("endingContent").textContent = text;
+  $("endingPanel").classList.remove("hidden");
+  log("【结局判定】" + title, type);
+  if (type === "good") log("恭喜，这是一条完整通关线。", "good");
+}
+
+/* ---------- 17. 初始化 ---------- */
+(function init() {
+  // 防止直接点按钮时报错
+  window.onerror = function (m) {
+    if (window.console) console.error(m);
+  };
+})();
+</script>
+</body>
+</html>
