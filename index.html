@@ -742,7 +742,7 @@ function checkEnding() {
       "十四座墓碑后面，被藏了三年的名字终于被念出来：铆钉不是英雄，红心Q不是叛徒，江停是这世上唯一把那盘棋走完的人。\n\n" +
       "收队那天，天光从云缝里斜下来，落在整条街的警灯上。城市上空的阴云一扫而空。";
     type = "good";
-else if (state.role === "jiangting" && !got.c23) {
+  } else if (state.role === "jiangting" && !got.c23) {
     title = "结局三 · 红皇后的独白（角色专属）";
     text =
       "你始终没能揭下「铆钉」那张皮。你手里的每一份证据都在证明你无罪，却没有一份能证明他是谁。\n\n" +
@@ -795,6 +795,7 @@ var _baseLog = log;
 var _baseRefreshStatus = refreshStatus;
 var _baseSearchEvidence = searchEvidence;
 var _baseDoInterrogate = doInterrogate;
+var _baseResetGame = resetGame;
 var boardSelected = [];
 
 function saveGame() {
@@ -997,11 +998,12 @@ function roleSpecialAction() {
 function doInterrogate() {
   var suspect = $("suspectSel").value;
   var approach = $("approachSel") ? $("approachSel").value : "direct";
+  var alarmBefore = state ? !!state.flags.alarm : false;
   _baseDoInterrogate();
   if (!state || !suspect) return;
   var extra = "";
   if (suspect === "wen") {
-    if (approach === "evidence" && state.clues.c14) {
+    if (approach === "evidence" && state.clues.c14 && !alarmBefore) {
       state.flags.alarm = false;
       extra = "你把方片J留下的证据推到桌面上。对方的目光第一次停顿，审讯没有惊动外围人员。";
     } else if (approach === "pressure") {
@@ -1023,6 +1025,19 @@ function doInterrogate() {
   $("interrContent").appendChild(note);
   log("【讯问策略】" + extra, approach === "pressure" && suspect === "wen" ? "bad" : "hi");
   refreshStatus();
+}
+
+function resetGame() {
+  if (!confirm("确定要重新开局吗？当前调查进度将全部清空。")) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  state = null;
+  closeAllPanels();
+  $("scene-main").classList.add("hidden");
+  $("scene-start").classList.remove("hidden");
+  $("roleSel").value = "";
+  $("keyInput").value = "";
+  $("gameLog").innerHTML = "";
+  $("continueBox").classList.add("hidden");
 }
 
 // Make a saved run available on the start screen.
