@@ -575,17 +575,6 @@ function gameStart() {
   }
 }
 
-function resetGame() {
-  if (!confirm("确定要重新开局吗？当前调查进度将全部清空。")) return;
-  state = null;
-  closeAllPanels();
-  $("scene-main").classList.add("hidden");
-  $("scene-start").classList.remove("hidden");
-  $("roleSel").value = "";
-  $("keyInput").value = "";
-  $("gameLog").innerHTML = "";
-}
-
 /* ---------- 9. 搜集物证 ---------- */
 function baseSearchEvidence() {
   if (!state) return;
