@@ -509,7 +509,7 @@ function newState(roleKey) {
 }
 
 /* ---------- 7. 通用 UI ---------- */
-function log(msg, cls) {
+function baseLog(msg, cls) {
   var box = $("gameLog");
   var p = document.createElement("p");
   var t = document.createElement("span");
@@ -538,7 +538,7 @@ function progress() {
   return Math.round(n / MAIN_IDS.length * 100);
 }
 
-function refreshStatus() {
+function baseRefreshStatus() {
   $("myRoleName").textContent = roleInfo[state.role].name;
   $("progressText").textContent = progress() + "%";
   $("stageText").textContent = STAGES[state.stage].name;
@@ -587,7 +587,7 @@ function resetGame() {
 }
 
 /* ---------- 9. 搜集物证 ---------- */
-function searchEvidence() {
+function baseSearchEvidence() {
   if (!state) return;
   var st = STAGES[state.stage];
   if (!st || st.pool.length === 0) {
@@ -738,7 +738,7 @@ function openInterrogate() {
   $("interrogatePanel").classList.remove("hidden");
 }
 
-function doInterrogate() {
+function baseDoInterrogate() {
   if (!state) return;
   var id = $("suspectSel").value;
   if (!id) { $("interrContent").innerHTML = '<span style="color:#e07b7b;">请选择审讯对象。</span>'; return; }
@@ -931,11 +931,10 @@ function checkEnding() {
 
 /* ---------- 18. 增强功能：存档、区域勘查、证据墙与角色行动 ---------- */
 var SAVE_KEY = "monixingzhen_save_v2";
-var _baseLog = log;
-var _baseRefreshStatus = refreshStatus;
-var _baseSearchEvidence = searchEvidence;
-var _baseDoInterrogate = doInterrogate;
-var _baseResetGame = resetGame;
+var _baseLog = baseLog;
+var _baseRefreshStatus = baseRefreshStatus;
+var _baseSearchEvidence = baseSearchEvidence;
+var _baseDoInterrogate = baseDoInterrogate;
 var boardSelected = [];
 
 function saveGame() {
