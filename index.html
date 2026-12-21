@@ -426,7 +426,7 @@ var CLUES = {
 
   c21: { name: "【合成】黑桃K = 闻劭", vol: 9, text: "蓝金残留与账本批次交叉比对后指向同一个人：毒贩世家继承人闻劭，留学期间建立实验室研制出第三代毒品蓝金，代号黑桃K。他与其父吴吞早已决裂，父子互噬。" },
   c22: { name: "【合成】红心Q = 江停", vol: 9, text: "红指甲油刮痕与围剿计划原本对照可知：红心Q从来不是女人，是江停。他以陆成江之名活着，以红心Q之名在暗处走了十年，只为把两代人一起拖下深渊。" },
-  c23: { name: "【合成】铆钉身份：警方卧底", vol: 9, text: "1009 档案与岳广平遇害卷宗拼在一起，才逐渐还原出卧底「铆钉」的真实处境。原作明确揭示：铆钉是警方安插在犯罪集团内部的卧底，本名姓闻；他与黑桃K闻劭并非同一人。铆钉的牺牲，是江停心中无法轻易愈合的伤口。" },
+  c23: { name: "【合成】铆钉身份：警方卧底", vol: 9, text: "1009 档案与岳广平遇害卷宗拼在一起，才逐渐还原出卧底「铆钉」的真实处境。铆钉是警方安插在犯罪集团内部的卧底；他与黑桃K闻劭并非同一人。铆钉的牺牲，是江停心中无法轻易愈合的伤口。具体身份细节以原作正文为准。" },
   c24: { name: "【合成】蓝金供应链源头", vol: 9, text: "提纯线与账本批次共同指向境外实验室，闻劭负责配方与产能，吴吞负责旧渠道与人脉。父子之争把整条供应链撕成两半，也把两座城市拖进了血里。" },
   c25: { name: "【合成】秦川是内应", vol: 9, text: "岳广平案与雅志园指纹并案：所谓「嫁祸江停」的指纹，是秦川按上去的。他既是岳广平的儿子，也是黑桃K安插在建宁的那颗棋子——弑父那晚，他自己也没能全身而退。" },
 
@@ -1050,10 +1050,17 @@ function searchEvidence() {
   var value = sel ? sel.value : "";
   var groups = LOCATION_CLUES[state.stage] || [];
   if (value !== "" && groups[Number(value)]) {
-    var originalPool = STAGES[state.stage].pool;
-    STAGES[state.stage].pool = groups[Number(value)][1].slice();
-    _baseSearchEvidence();
-    STAGES[state.stage].pool = originalPool;
+    var group = groups[Number(value)];
+    var found = group[1].filter(function(id){ return !state.clues[id]; })[0];
+    if (!found) {
+      log("【区域勘查】" + group[0] + "已完成，没有发现新的物证。可以选择其他区域继续调查。", "hi");
+      return;
+    }
+    state.clues[found] = true;
+    state.searched = (state.searched || 0) + 1;
+    log("【区域勘查 · " + group[0] + "】发现物证：" + CLUES[found].name, "good");
+    log(CLUES[found].text);
+    refreshStatus();
   } else {
     _baseSearchEvidence();
   }
