@@ -58,6 +58,17 @@
   .hidden{display:none !important;}
   .ending{white-space:pre-wrap;color:#d9e2ee;font-size:14px;}
   hr{border:none;border-top:1px solid #333b48;margin:14px 0;}
+  .choicebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 12px;}
+  .choicebar label{display:block;color:#9fb0c4;font-size:12px;margin-bottom:4px;}
+  .choicebar select{margin:0;}
+  .save-status{color:#7fceaa;font-size:12px;margin:8px 0 0;}
+  .board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;}
+  .board-card{display:block;text-align:left;background:#252f3d;border:1px solid #46566b;padding:10px;min-height:72px;}
+  .board-card.selected{border-color:#e6c26a;background:#3a3427;box-shadow:inset 0 0 0 1px #e6c26a;}
+  .board-card small{display:block;color:#aebbd0;font-weight:400;margin-top:4px;line-height:1.45;}
+  .board-result{padding:10px;border:1px solid #46566b;border-radius:8px;color:#d8e2ee;margin:8px 0;min-height:42px;}
+  .event-note{border-left:3px solid #e6c26a;padding:8px 10px;background:#292b30;color:#d7dce4;margin:8px 0;border-radius:0 6px 6px 0;}
+  @media (max-width:600px){.choicebar,.board-grid{grid-template-columns:1fr;}.board-card{min-height:60px;}}
   @media (max-width:600px){
     body{padding:8px;}
     .container{padding:12px;border-radius:10px;}
@@ -94,6 +105,11 @@
         <button onclick="gameStart()">▶ 开始案件调查</button>
       </div>
     </div>
+    <div class="box hidden" id="continueBox">
+      <h3>💾 发现未完成的调查</h3>
+      <p class="hint">本设备保存着上一次的调查进度，可以继续上次案件，也可以重新开始。</p>
+      <div class="btnbar"><button onclick="continueGame()">继续上次调查</button><button class="ghost" onclick="discardSavedGame()">删除存档</button></div>
+    </div>
   </section>
 
   <!-- ============ 主界面 ============ -->
@@ -104,15 +120,23 @@
         <span>案件进度：<b id="progressText">0%</b></span>
         <span>当前卷宗：<b id="stageText">—</b></span>
         <span>分支状态：<b id="branchState">正常调查</b></span>
+        <span>存档状态：<b id="saveStatus">自动保存开启</b></span>
       </div>
     </div>
 
     <div class="box">
       <h3>📋 操作面板</h3>
+      <div class="choicebar">
+        <div><label for="searchLocation">选择现场勘查区域</label><select id="searchLocation"><option value="">全部区域（按顺序）</option></select></div>
+        <div><label for="approachSel">选择审讯策略</label><select id="approachSel"><option value="direct">常规询问</option><option value="evidence">出示证据</option><option value="pressure">心理施压</option></select></div>
+      </div>
       <div class="btnbar">
         <button onclick="openDossier()">翻阅卷宗档案</button>
         <button onclick="searchEvidence()">现场搜集物证</button>
         <button onclick="openCombine()">线索合成推演</button>
+        <button onclick="openEvidenceBoard()">🧩 证据关系墙</button>
+        <button onclick="roleSpecialAction()">角色专属行动</button>
+        <button class="ghost" onclick="manualSave()">💾 手动存档</button>
         <button onclick="openInterrogate()">审讯嫌疑人</button>
         <button onclick="inputKeyClue()">检索关键线索/人物</button>
         <button onclick="showInventory()">我的线索物证库</button>
@@ -169,6 +193,16 @@
         <button onclick="doCombine()">执行合成推演</button>
         <button class="ghost" onclick="closePanel('combinePanel')">关闭</button>
       </div>
+    </div>
+
+    <!-- 证据关系墙 -->
+    <div id="evidenceBoardPanel" class="panel hidden">
+      <h3>🧩 证据关系墙</h3>
+      <p class="hint">选择两条已掌握的线索，再尝试建立联系。正确组合会解锁推理结论。</p>
+      <div id="boardSelection" class="board-result">请选择两条线索。</div>
+      <div id="boardClues" class="board-grid"></div>
+      <div class="btnbar"><button onclick="boardCombine()">连接并推理</button><button class="ghost" onclick="clearBoardSelection()">清空选择</button><button class="ghost" onclick="closePanel('evidenceBoardPanel')">关闭证据墙</button></div>
+      <div id="boardResult" class="board-result">推理结果将在这里显示。</div>
     </div>
 
     <!-- 结局 -->
@@ -353,7 +387,7 @@ function log(msg, cls) {
 function closePanel(id) { $(id).classList.add("hidden"); }
 
 function closeAllPanels() {
-  ["dossierPanel", "interrogatePanel", "invPanel", "combinePanel", "endingPanel"].forEach(function (id) {
+  ["dossierPanel", "interrogatePanel", "invPanel", "combinePanel", "evidenceBoardPanel", "endingPanel"].forEach(function (id) {
     $(id).classList.add("hidden");
   });
 }
@@ -693,7 +727,14 @@ function checkEnding() {
     return;
   }
 
-  if (core && p >= 90) {
+  if (state.flags.alarm && !got.c21) {
+    title = "结局二 · 打草惊蛇（失败分支）";
+    text =
+      "你在没有任何实证支撑的情况下接触了那个人。三天后，两条下游线索同时断掉，账本上的印章也被磨平了。\n\n" +
+      "建宁的风重新变得安静，安静得像什么都没发生过。504 那具尸体被归入「待查」，卷宗合上时，你听见纸张很轻的一声响。\n\n" +
+      "这案子没有结，只是没人再提。";
+    type = "bad";
+  } else if (core && p >= 90) {
     title = "结局一 · 天光乍破（真结局）";
     text =
       "断崖上的风很大。黑桃K背对深渊，说了一句只有江停听得懂的话——那是十几年前，两个孩子被关在同一间屋子里的暗号。\n\n" +
@@ -701,14 +742,7 @@ function checkEnding() {
       "十四座墓碑后面，被藏了三年的名字终于被念出来：铆钉不是英雄，红心Q不是叛徒，江停是这世上唯一把那盘棋走完的人。\n\n" +
       "收队那天，天光从云缝里斜下来，落在整条街的警灯上。城市上空的阴云一扫而空。";
     type = "good";
-  } else if (state.flags.alarm && !got.c21) {
-    title = "结局二 · 打草惊蛇（失败分支）";
-    text =
-      "你在没有任何实证支撑的情况下接触了那个人。三天后，两条下游线索同时断掉，账本上的印章也被磨平了。\n\n" +
-      "建宁的风重新变得安静，安静得像什么都没发生过。504 那具尸体被归入「待查」，卷宗合上时，你听见纸张很轻的一声响。\n\n" +
-      "这案子没有结，只是没人再提。";
-    type = "bad";
-  } else if (state.role === "jiangting" && !got.c23) {
+else if (state.role === "jiangting" && !got.c23) {
     title = "结局三 · 红皇后的独白（角色专属）";
     text =
       "你始终没能揭下「铆钉」那张皮。你手里的每一份证据都在证明你无罪，却没有一份能证明他是谁。\n\n" +
@@ -716,7 +750,7 @@ function checkEnding() {
       "楼下那辆车，已经停了超过十分钟。\n\n" +
       "（提示：把「1009 档案」和「岳广平遇害卷宗」放在一起推演，你会看清那枚钉子到底钉在谁的墙上。）";
     type = "bad";
-  } else if ((state.role === "wuyu" || state.role === "buchonghua") && got.c28 && p >= 70) {
+  } else if ((state.role === "wuyu" || state.role === "buchonghua") && got.c27 && got.c28 && state.asked.bch && state.asked.wuyu && p >= 70) {
     title = "结局四 · 画师归海（吞海支线）";
     text =
       "恭州的账结了，津海的海还没平。\n\n" +
@@ -754,6 +788,249 @@ function checkEnding() {
     if (window.console) console.error(m);
   };
 })();
+
+/* ---------- 18. 增强功能：存档、区域勘查、证据墙与角色行动 ---------- */
+var SAVE_KEY = "monixingzhen_save_v2";
+var _baseLog = log;
+var _baseRefreshStatus = refreshStatus;
+var _baseSearchEvidence = searchEvidence;
+var _baseDoInterrogate = doInterrogate;
+var boardSelected = [];
+
+function saveGame() {
+  if (!state) return false;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 2, state: state, savedAt: Date.now() }));
+    var el = $("saveStatus");
+    if (el) el.textContent = "已自动保存";
+    return true;
+  } catch (e) {
+    var el2 = $("saveStatus");
+    if (el2) el2.textContent = "存档不可用";
+    return false;
+  }
+}
+function manualSave() {
+  if (!state) return;
+  if (saveGame()) log("调查进度已手动保存到本设备。", "good");
+  else log("当前浏览器无法写入本地存档，请检查浏览器存储权限。", "bad");
+}
+function hasSavedGame() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    var data = JSON.parse(raw);
+    return !!(data && data.state && data.state.role && data.state.clues && Array.isArray(data.state.logs));
+  } catch (e) { return false; }
+}
+function discardSavedGame() {
+  if (!confirm("确定删除本设备保存的调查进度吗？")) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  $("continueBox").classList.add("hidden");
+}
+function continueGame() {
+  try {
+    var data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!data || !data.state || !roleInfo[data.state.role] || !data.state.clues) throw new Error("存档无效");
+    state = data.state;
+    state.logs = Array.isArray(state.logs) ? state.logs : [];
+    state.asked = state.asked || {};
+    state.flags = state.flags || { alarm:false, misdirect:false };
+    closeAllPanels();
+    $("scene-start").classList.add("hidden");
+    $("scene-main").classList.remove("hidden");
+    $("gameLog").innerHTML = "";
+    state.logs.forEach(function (entry) {
+      if (entry && typeof entry.msg === "string") _baseLog(entry.msg, entry.cls || "");
+    });
+    _baseRefreshStatus();
+    populateSearchLocations();
+    $("continueBox").classList.add("hidden");
+    log("已从本设备存档恢复调查进度。", "good");
+  } catch (e) {
+    alert("读取存档失败，可能是存档损坏。可以删除存档后重新开始。");
+  }
+}
+function log(msg, cls) {
+  _baseLog(msg, cls);
+  if (state) {
+    state.logs = state.logs || [];
+    state.logs.push({ msg: String(msg), cls: cls || "" });
+    if (state.logs.length > 500) state.logs = state.logs.slice(-500);
+    saveGame();
+  }
+}
+function refreshStatus() {
+  _baseRefreshStatus();
+  populateSearchLocations();
+  if (state) saveGame();
+}
+
+var LOCATION_CLUES = {
+  0: [
+    ["冷柜与卧室", ["c01","c03"]],
+    ["现场痕迹", ["c04","c05"]],
+    ["死者身份与资金", ["c02"]]
+  ],
+  1: [
+    ["血衣检验", ["c06","c09"]],
+    ["绑架者与通话", ["c07","c08"]],
+    ["藏匿地点", ["c10"]]
+  ],
+  2: [
+    ["药材库房", ["c11","c13"]],
+    ["地下工场", ["c12","c14"]],
+    ["车辆与爆炸物", ["c15"]]
+  ],
+  3: [
+    ["爆炸现场", ["c16","c17"]],
+    ["指挥链调查", ["c18","c19"]],
+    ["安全屋勘查", ["c20"]]
+  ]
+};
+function populateSearchLocations() {
+  var sel = $("searchLocation");
+  if (!sel || !state) return;
+  var current = sel.value;
+  var html = '<option value="">全部区域（按顺序）</option>';
+  (LOCATION_CLUES[state.stage] || []).forEach(function (item, i) {
+    html += '<option value="' + i + '">' + item[0] + '</option>';
+  });
+  sel.innerHTML = html;
+  if (current !== "" && Number(current) < (LOCATION_CLUES[state.stage] || []).length) sel.value = current;
+}
+function searchEvidence() {
+  if (!state) return;
+  var sel = $("searchLocation");
+  var value = sel ? sel.value : "";
+  var groups = LOCATION_CLUES[state.stage] || [];
+  if (value !== "" && groups[Number(value)]) {
+    var originalPool = STAGES[state.stage].pool;
+    STAGES[state.stage].pool = groups[Number(value)][1].slice();
+    _baseSearchEvidence();
+    STAGES[state.stage].pool = originalPool;
+  } else {
+    _baseSearchEvidence();
+  }
+}
+
+function openEvidenceBoard() {
+  if (!state) return;
+  closeAllPanels();
+  boardSelected = [];
+  renderEvidenceBoard();
+  $("evidenceBoardPanel").classList.remove("hidden");
+}
+function renderEvidenceBoard() {
+  var ids = Object.keys(state.clues || {}).sort();
+  $("boardSelection").textContent = boardSelected.length
+    ? "已选择：" + boardSelected.map(function(id){return CLUES[id].name;}).join(" ＋ ")
+    : "请选择两条线索。";
+  $("boardClues").innerHTML = ids.map(function(id) {
+    var selected = boardSelected.indexOf(id) >= 0;
+    return '<button class="board-card' + (selected ? ' selected' : '') + '" onclick="selectBoardClue(\'' + id + '\')">' +
+      (selected ? '✓ ' : '') + CLUES[id].name + '<small>' + CLUES[id].text + '</small></button>';
+  }).join("");
+}
+function selectBoardClue(id) {
+  if (boardSelected.indexOf(id) >= 0) boardSelected = boardSelected.filter(function(x){return x !== id;});
+  else if (boardSelected.length < 2) boardSelected.push(id);
+  else boardSelected = [boardSelected[1], id];
+  renderEvidenceBoard();
+}
+function clearBoardSelection() {
+  boardSelected = [];
+  renderEvidenceBoard();
+  $("boardResult").textContent = "已清空选择。";
+}
+function boardCombine() {
+  if (boardSelected.length !== 2) {
+    $("boardResult").textContent = "请先选择两条不同的线索。";
+    return;
+  }
+  var a = boardSelected[0], b = boardSelected[1], hit = null;
+  for (var i=0; i<COMBOS.length; i++) {
+    var c = COMBOS[i];
+    if ((c.a===a && c.b===b) || (c.a===b && c.b===a)) { hit=c; break; }
+  }
+  if (!hit) {
+    $("boardResult").textContent = "暂时没有发现直接关联。可以结合卷宗内容，换一组证据试试。";
+    log("证据墙推理无果：" + CLUES[a].name + " × " + CLUES[b].name);
+    return;
+  }
+  if (state.clues[hit.out]) {
+    $("boardResult").textContent = "这条推理结论已经解锁：" + CLUES[hit.out].name;
+    return;
+  }
+  state.clues[hit.out] = true;
+  $("boardResult").textContent = "推理成立！" + hit.say + " 解锁：" + CLUES[hit.out].name + "。";
+  log("证据墙推理成功：" + hit.say, "good");
+  log("＋关键真相：" + CLUES[hit.out].name, "hi");
+  refreshStatus();
+  renderEvidenceBoard();
+}
+
+var ROLE_EVENTS = {
+  jianning: { title:"实验室复核", clue:"c02", text:"你没有特殊权限，只能从最基础的身份核查做起。反复核对资金流水后，终于找到了死者与地下钱庄的联系。" },
+  yanfeng: { title:"调取监控权限", clue:"c05", text:"你直接联系技术部门调取小区监控。三处摄像头被同步调整的痕迹，终于拼出了戴帽男子的行动轨迹。" },
+  jiangting: { title:"旧案记忆回溯", clue:"c18", text:"某个细节突然刺进记忆：那道刮痕、那封指令，以及你曾经亲手藏起来的身份。" },
+  buchonghua: { title:"津海并案协查", clue:"c27", text:"你向津海同事调取骷髅案资料。资金池的交叉记录，让两座城市的案件第一次真正连在一起。" },
+  wuyu: { title:"边境情报核验", clue:"c28", text:"你联系旧日边境情报网。那些被抹去的名字重新浮现，有人仍然记得「画师」。" }
+};
+function roleSpecialAction() {
+  if (!state) return;
+  if (state.flags.roleEventDone) {
+    log("你的专属行动已经完成。可以继续推进现有调查。", "hi");
+    return;
+  }
+  var ev = ROLE_EVENTS[state.role];
+  if (!ev) return;
+  state.flags.roleEventDone = true;
+  log("【角色专属行动 · " + ev.title + "】" + ev.text, "hi");
+  if (!state.clues[ev.clue]) {
+    state.clues[ev.clue] = true;
+    log("＋专属行动获得线索：" + CLUES[ev.clue].name, "good");
+  }
+  refreshStatus();
+}
+
+function doInterrogate() {
+  var suspect = $("suspectSel").value;
+  var approach = $("approachSel") ? $("approachSel").value : "direct";
+  _baseDoInterrogate();
+  if (!state || !suspect) return;
+  var extra = "";
+  if (suspect === "wen") {
+    if (approach === "evidence" && state.clues.c14) {
+      state.flags.alarm = false;
+      extra = "你把方片J留下的证据推到桌面上。对方的目光第一次停顿，审讯没有惊动外围人员。";
+    } else if (approach === "pressure") {
+      state.flags.alarm = true;
+      extra = "你连续施压触及了对方的底线。对方没有失态，却在离开前悄悄改变了部署。";
+    } else {
+      extra = "常规询问没有取得实质突破，但你记录下了对方每一次停顿。";
+    }
+  } else if (approach === "evidence") {
+    extra = "你将已有物证逐一摆出，对方的回答出现了可以交叉核验的细节。";
+  } else if (approach === "pressure") {
+    extra = "你提高了讯问强度，对方的情绪出现波动，但部分陈述仍需证据验证。";
+  } else {
+    extra = "你保持常规讯问节奏，先固定口供，再寻找证据之间的矛盾。";
+  }
+  var note = document.createElement("div");
+  note.className = "event-note";
+  note.textContent = "【讯问策略】" + extra;
+  $("interrContent").appendChild(note);
+  log("【讯问策略】" + extra, approach === "pressure" && suspect === "wen" ? "bad" : "hi");
+  refreshStatus();
+}
+
+// Make a saved run available on the start screen.
+(function setupSaveUI() {
+  if (hasSavedGame()) $("continueBox").classList.remove("hidden");
+  populateSearchLocations();
+})();
+
 </script>
 </body>
 </html>
