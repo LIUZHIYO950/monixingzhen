@@ -727,7 +727,7 @@ function checkEnding() {
     return;
   }
 
-  if (state.flags.alarm && !got.c21) {
+  if (state.flags.alarm) {
     title = "结局二 · 打草惊蛇（失败分支）";
     text =
       "你在没有任何实证支撑的情况下接触了那个人。三天后，两条下游线索同时断掉，账本上的印章也被磨平了。\n\n" +
@@ -1004,7 +1004,6 @@ function doInterrogate() {
   var extra = "";
   if (suspect === "wen") {
     if (approach === "evidence" && state.clues.c14 && !alarmBefore) {
-      state.flags.alarm = false;
       extra = "你把方片J留下的证据推到桌面上。对方的目光第一次停顿，审讯没有惊动外围人员。";
     } else if (approach === "pressure") {
       state.flags.alarm = true;
