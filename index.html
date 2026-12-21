@@ -76,21 +76,127 @@
     button{padding:8px 11px;font-size:13px;flex:1 1 auto;min-width:0;}
     .status{gap:8px;font-size:12.5px;flex-direction:column;}
   }
+
+  /* ===== 游戏化界面主题：午夜档案室 ===== */
+  :root{color-scheme:dark;--ink:#e9eef7;--muted:#93a4bb;--panel:#111c2b;--panel2:#17263a;--line:#30445e;--gold:#e6bd72;--cyan:#6ed6df;--red:#d77b80;--green:#7bd6a7;}
+  html{min-height:100%;background:#070d17;}
+  body{
+    min-height:100vh;padding:22px 14px 40px;color:var(--ink);
+    background:
+      radial-gradient(ellipse at 15% 0%,rgba(39,91,135,.24),transparent 42%),
+      radial-gradient(ellipse at 90% 20%,rgba(119,75,40,.12),transparent 36%),
+      linear-gradient(145deg,#080e19 0%,#0b1422 52%,#080d16 100%);
+    font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .container{
+    position:relative;max-width:1160px;min-height:90vh;margin:0 auto;padding:22px;
+    overflow:hidden;border:1px solid #2b3c53;border-radius:18px;
+    background:linear-gradient(155deg,rgba(20,32,49,.97),rgba(11,19,31,.98));
+    box-shadow:0 24px 80px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.035);
+  }
+  .container:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#5bb7c8 18%,#e6bd72 52%,#5bb7c8 82%,transparent);opacity:.85;}
+  h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:3px;color:#f2f5fa;text-shadow:0 4px 24px rgba(77,160,191,.22);margin:4px 0 7px;}
+  .sub{font-size:12px;letter-spacing:2px;color:#8da2bc;margin-bottom:24px;}
+  h3{font-size:15px;letter-spacing:1px;color:#d7e5f5;margin-bottom:12px;}
+  .box,.panel{
+    position:relative;background:linear-gradient(145deg,rgba(24,40,60,.92),rgba(15,27,43,.96));
+    border:1px solid #2b405a;border-radius:14px;padding:17px;margin:14px 0;
+    box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025);
+  }
+  .box:before,.panel:before{content:"";position:absolute;left:14px;top:0;width:46px;height:2px;background:var(--gold);opacity:.72;}
+  #scene-start>.box:first-child{
+    padding:clamp(22px,5vw,42px);min-height:320px;display:flex;flex-direction:column;justify-content:center;
+    background:
+      linear-gradient(90deg,rgba(8,16,28,.97) 0%,rgba(10,23,39,.89) 58%,rgba(10,23,39,.52) 100%),
+      radial-gradient(circle at 82% 45%,rgba(54,121,151,.28),transparent 36%),
+      linear-gradient(135deg,#152a42,#0d1726);
+    border-color:#3a5674;
+  }
+  #scene-start>.box:first-child:after{content:"CASE FILE  /  502—1009";position:absolute;right:22px;bottom:18px;color:rgba(171,197,219,.24);font:700 11px ui-monospace,monospace;letter-spacing:3px;}
+  #scene-start>.box:first-child h3{font-size:22px;color:#f0d29b;letter-spacing:2px;}
+  #scene-start>.box:first-child p{max-width:760px;line-height:1.9;}
+  #scene-start>.box:first-child select{max-width:460px;}
+  select,textarea{
+    background:#0c1726!important;color:#e8eff8!important;border:1px solid #3a526e!important;
+    border-radius:9px!important;padding:11px 12px!important;outline:none;
+  }
+  select:focus,textarea:focus{border-color:#6cc4d3!important;box-shadow:0 0 0 3px rgba(108,196,211,.12);}
+  button{
+    position:relative;background:linear-gradient(135deg,#285b78,#1b4564);color:#f3f7fc;
+    border:1px solid rgba(119,183,207,.28);border-radius:9px;padding:10px 14px;
+    font-size:13px;font-weight:650;letter-spacing:.3px;box-shadow:0 4px 12px rgba(0,0,0,.18);
+    transition:transform .16s,border-color .16s,filter .16s,box-shadow .16s;
+  }
+  button:hover{background:linear-gradient(135deg,#347797,#245b7e);border-color:rgba(126,211,225,.6);transform:translateY(-1px);box-shadow:0 7px 18px rgba(0,0,0,.28);}
+  button:active{transform:translateY(0);filter:brightness(.9);}
+  button.ghost{background:linear-gradient(135deg,#27374b,#1a293b);border-color:#3b5069;color:#bdcce0;}
+  button.danger{background:linear-gradient(135deg,#793c48,#542a37);border-color:#985462;}
+  .btnbar{gap:9px;}
+  .btnbar button{min-height:40px;}
+  #scene-main>.box:first-child{padding:16px 18px;background:linear-gradient(100deg,#142d42,#13253a 58%,#29283a);border-color:#42627b;}
+  .status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex-direction:unset;font-size:12px;}
+  .status span{padding:9px 11px;border:1px solid rgba(142,176,205,.16);border-radius:8px;background:rgba(5,14,25,.28);}
+  .status b{display:block;color:#f2d49c;font-size:14px;margin-top:3px;}
+  .progress-track{height:6px;margin-top:13px;background:#091522;border:1px solid #2e465e;border-radius:99px;overflow:hidden;}
+  .progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4d9db4,#e8c27c);border-radius:99px;box-shadow:0 0 14px rgba(100,193,207,.45);transition:width .35s;}
+  #missionBrief{margin-top:10px;color:#9eb2c8;font-size:12px;letter-spacing:.3px;}
+  #scene-main>.box:nth-child(2) h3{color:#f0d29b;}
+  #scene-main>.box:nth-child(2) .btnbar button{flex:1 1 155px;}
+  .log{background:#08121f;border:1px solid #263c54;border-radius:10px;min-height:220px;max-height:420px;color:#c7d4e4;padding:15px;}
+  .log .hi{color:#f0c879}.log .good{color:#82d9ac}.log .bad{color:#e98a8e}
+  .panel{background:linear-gradient(145deg,#17283c,#0e1a2a);border-color:#4a617b;}
+  .panel h3{color:#f0d29b;}
+  .clue{background:#101f31;border-color:#2e4964;border-radius:10px;padding:13px;}
+  .clue .cn{color:#f0c879;}
+  .item-tag{background:#1b3c56;border-color:#37617e;color:#d2e6f4;}
+  .item-tag.locked{background:#172231;border-color:#344153;color:#74849a;}
+  .hint{color:#91a4ba;}
+  .board-card{background:#12243a;border-color:#3b5875;border-radius:9px;}
+  .board-card.selected{background:#3a3020;border-color:#e6bd72;}
+  .board-result{background:#0b1726;border-color:#344c66;}
+  .event-note{background:#2a2b2d;border-left-color:#e6bd72;}
+  #scene-main>.box:nth-child(3){border-color:#344c65;}
+  #scene-main>.box:nth-child(3) h3{color:#a9c4dc;}
+  #endingPanel{border-color:#98784b;background:linear-gradient(145deg,#302b23,#172338);}
+  .ending{line-height:2;}
+  .game-eyebrow{color:#75c9d4;font:700 11px ui-monospace,monospace;letter-spacing:3px;margin-bottom:10px;}
+  .lore-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;}
+  .lore-card{background:#0d1a2a;border:1px solid #314a64;border-radius:11px;padding:14px;}
+  .lore-card strong{display:block;color:#f0d29b;margin-bottom:7px;}
+  .lore-card p{color:#b7c7d9;font-size:13px;line-height:1.8;}
+  .canon-tag{display:inline-block;padding:3px 7px;border-radius:5px;font-size:10px;letter-spacing:1px;margin-bottom:8px;background:#193b4a;color:#8bd9df;border:1px solid #326172;}
+  .adapt-tag{background:#46351f;color:#f1c77e;border-color:#70562d;}
+  .archive-note{color:#9fb2c8;font-size:12px;line-height:1.8;margin-top:12px;padding:10px 12px;border-left:2px solid #6bbac7;background:rgba(6,16,27,.42);}
+  @media(max-width:700px){
+    body{padding:8px 6px 24px}.container{padding:13px 11px;border-radius:13px}
+    #scene-start>.box:first-child{min-height:unset;padding:25px 18px}
+    .status{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .lore-grid{grid-template-columns:1fr}
+    #scene-main>.box:nth-child(2) .btnbar button{flex:1 1 45%;}
+  }
+  @media(max-width:380px){.status{grid-template-columns:1fr 1fr}.status span{padding:7px}.status b{font-size:12px}}
+
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>📂 破云 · 吞海｜刑侦案件模拟系统</h1>
-  <p class="sub">取材于淮上《破云》《破云2：吞海》· 同人向推演，非官方</p>
+  <div class="game-eyebrow">SPECIAL INVESTIGATION UNIT　/　CASE DATABASE</div>
+  <h1>破云 · 吞海</h1>
+  <p class="sub">INTERACTIVE CRIME INVESTIGATION　·　同人推理游戏　/　非官方作品</p>
 
   <!-- ============ 开场：选角 ============ -->
   <section id="scene-start">
     <div class="box">
-      <h3>欢迎进入案件管理模拟器</h3>
+      <div class="game-eyebrow">NEW CASE　/　建宁市公安局</div>
+        <h3>案件调查终端已启动</h3>
       <p style="color:#b6c2d1;font-size:13.5px;">
         本模拟器还原《破云》《吞海》主线：五〇二剧毒冻尸案、六一九血衣绑架案、一一八乌毒凶杀案、一零零九缉毒爆炸案，以及蓝金毒网与黑桃K、红心Q、铆钉、方片J、草花A四条暗线。
       </p>
-      <p class="hint">请选择你的刑侦化身，不同身份解锁专属线索、分支剧情与不同结局。</p>
+      <p class="hint">选择你的调查身份。不同角色拥有不同初始档案、调查权限与专属线索。案件不会主动给出答案——每一条证据都需要你亲自核验。</p>
+      <div class="lore-grid">
+        <div class="lore-card"><span class="canon-tag">主线档案　/　破云</span><strong>502 → 619 → 118 → 1009</strong><p>从建宁冻尸案切入，沿着蓝金线索追查跨境犯罪网络，最终回到三年前的恭州行动。</p></div>
+        <div class="lore-card"><span class="canon-tag adapt-tag">关联档案　/　吞海</span><strong>骷髅案 → 马里亚纳海沟</strong><p>步重华与吴雩的津海调查线。当前版本以关联支线呈现，后续可扩展为独立篇章。</p></div>
+      </div>
       <br>
       <label style="font-size:14px;color:#9fb0c4;">选择扮演角色：</label>
       <select id="roleSel">
@@ -122,6 +228,8 @@
         <span>分支状态：<b id="branchState">正常调查</b></span>
         <span>存档状态：<b id="saveStatus">自动保存开启</b></span>
       </div>
+      <div class="progress-track"><span id="progressFill"></span></div>
+      <div id="missionBrief">当前任务：等待案件指令。</div>
     </div>
 
     <div class="box">
@@ -131,17 +239,18 @@
         <div><label for="approachSel">选择审讯策略</label><select id="approachSel"><option value="direct">常规询问</option><option value="evidence">出示证据</option><option value="pressure">心理施压</option></select></div>
       </div>
       <div class="btnbar">
-        <button onclick="openDossier()">翻阅卷宗档案</button>
-        <button onclick="searchEvidence()">现场搜集物证</button>
-        <button onclick="openCombine()">线索合成推演</button>
+        <button onclick="openDossier()">📁 案件卷宗</button>
+        <button onclick="openLoreArchive()">📚 原作档案库</button>
+        <button onclick="searchEvidence()">🔎 现场勘查</button>
+        <button onclick="openCombine()">🧠 线索推理</button>
         <button onclick="openEvidenceBoard()">🧩 证据关系墙</button>
         <button onclick="roleSpecialAction()">角色专属行动</button>
         <button class="ghost" onclick="manualSave()">💾 手动存档</button>
-        <button onclick="openInterrogate()">审讯嫌疑人</button>
+        <button onclick="openInterrogate()">🎙 审讯室</button>
         <button onclick="inputKeyClue()">检索关键线索/人物</button>
-        <button onclick="showInventory()">我的线索物证库</button>
-        <button onclick="nextStep()">推进调查时间线</button>
-        <button onclick="checkEnding()">判定结局</button>
+        <button onclick="showInventory()">🗃 证据背包</button>
+        <button onclick="nextStep()">▶ 推进章节</button>
+        <button onclick="checkEnding()">⚑ 案件结案</button>
         <button class="danger" onclick="resetGame()">重新开局</button>
       </div>
     </div>
@@ -205,6 +314,37 @@
       <div id="boardResult" class="board-result">推理结果将在这里显示。</div>
     </div>
 
+
+    <!-- 原作档案库 -->
+    <div id="lorePanel" class="panel hidden">
+      <h3>📚 原作设定档案库</h3>
+      <div class="archive-note">资料说明：本游戏涉及淮上《破云》与《破云2：吞海》两部作品。以下区分原作可核对设定与游戏原创推演；为避免误导，未能从可靠资料核实的细节不会标为原作正史。</div>
+      <div class="lore-grid">
+        <div class="lore-card">
+          <span class="canon-tag">原作主线　/　《破云》</span>
+          <strong>严峫 × 江停</strong>
+          <p>故事以三年前恭州塑料厂缉毒行动失败为核心旧案。江停重伤昏迷三年后醒来，使用陆成江的身份协助建宁警方调查；严峫在调查502冻尸案过程中与他相识，逐步追查蓝金与幕后犯罪集团。</p>
+        </div>
+        <div class="lore-card">
+          <span class="canon-tag">原作主线　/　《吞海》</span>
+          <strong>步重华 × 吴雩</strong>
+          <p>故事转至津海。吴雩表面温和低调，真实身份与十二年卧底经历紧密相关；步重华与他从工作摩擦逐渐建立信任，调查由骷髅杀人案延伸至名为「马里亚纳海沟」的网络犯罪组织。</p>
+        </div>
+        <div class="lore-card">
+          <span class="canon-tag">人物档案　/　扑克牌代号</span>
+          <strong>黑桃K · 红心Q · 方片J · 草花A</strong>
+          <p>黑桃K为闻劭；红心Q为江停；方片J为金杰；草花A为吴吞。方片J是人物代号，金杰是人物本人，二者不可混为普通扑克牌检索词。</p>
+        </div>
+        <div class="lore-card">
+          <span class="canon-tag">重要更正　/　卧底身份</span>
+          <strong>铆钉 ≠ 黑桃K</strong>
+          <p>铆钉是警方安插在犯罪集团内部的卧底，原作披露其本名姓闻；黑桃K则是闻劭。铆钉与闻劭不是同一个人。此前游戏线索库把二者写成同一身份，这是需要修正的原作设定错误。</p>
+        </div>
+      </div>
+      <div class="archive-note"><b>改编边界：</b>当前四卷主线（502冻尸、619血衣、118乌毒、1009爆炸）以《破云》案件脉络为骨架；《吞海》的津海骷髅案与暗网线目前只做了关联线索和角色入口，尚未形成完整独立战役。游戏原创案情、线索编号和结局会单独标注，不冒充原作原文。</div>
+      <div class="btnbar" style="margin-top:12px;"><button class="ghost" onclick="closePanel('lorePanel')">返回调查</button></div>
+    </div>
+
     <!-- 结局 -->
     <div id="endingPanel" class="panel hidden">
       <h3 id="endingTitle">结局</h3>
@@ -244,13 +384,13 @@ var roleInfo = {
     branch: "记忆碎片已解锁"
   },
   buchonghua: {
-    name: "步重华｜津海市刑侦支队副支队长",
+    name: "步重华｜津海市刑侦支队长",
     init: ["c11", "c27"],
     desc: "擅长连环暴力案件，津海骷髅案与暗网线索引流；对恭州蓝金信息初始较少。",
     branch: "津海并案中"
   },
   wuyu: {
-    name: "吴雩｜卧底十二年·代号「画师」",
+    name: "吴雩｜津海市刑警·代号「画师」",
     init: ["c27", "c28"],
     desc: "缅川毒网与暗网渠道情报远超常人，边境线上的名字你几乎都认得。",
     branch: "边境情报网在线"
@@ -286,7 +426,7 @@ var CLUES = {
 
   c21: { name: "【合成】黑桃K = 闻劭", vol: 9, text: "蓝金残留与账本批次交叉比对后指向同一个人：毒贩世家继承人闻劭，留学期间建立实验室研制出第三代毒品蓝金，代号黑桃K。他与其父吴吞早已决裂，父子互噬。" },
   c22: { name: "【合成】红心Q = 江停", vol: 9, text: "红指甲油刮痕与围剿计划原本对照可知：红心Q从来不是女人，是江停。他以陆成江之名活着，以红心Q之名在暗处走了十年，只为把两代人一起拖下深渊。" },
-  c23: { name: "【合成】铆钉 = 黑桃K本人", vol: 9, text: "1009 档案与岳广平遇害卷宗拼在一起才看得清：警方安插在毒贩内部的线人「铆钉」，就是黑桃K闻劭。他通过社会招考进入恭州市局，卧底的是自己的手下。岳广平向他求证的那一刻，江停就已经被卖掉了。" },
+  c23: { name: "【合成】铆钉身份：警方卧底", vol: 9, text: "1009 档案与岳广平遇害卷宗拼在一起，才逐渐还原出卧底「铆钉」的真实处境。原作明确揭示：铆钉是警方安插在犯罪集团内部的卧底，本名姓闻；他与黑桃K闻劭并非同一人。铆钉的牺牲，是江停心中无法轻易愈合的伤口。" },
   c24: { name: "【合成】蓝金供应链源头", vol: 9, text: "提纯线与账本批次共同指向境外实验室，闻劭负责配方与产能，吴吞负责旧渠道与人脉。父子之争把整条供应链撕成两半，也把两座城市拖进了血里。" },
   c25: { name: "【合成】秦川是内应", vol: 9, text: "岳广平案与雅志园指纹并案：所谓「嫁祸江停」的指纹，是秦川按上去的。他既是岳广平的儿子，也是黑桃K安插在建宁的那颗棋子——弑父那晚，他自己也没能全身而退。" },
 
@@ -311,7 +451,7 @@ var STAGES = [
 var COMBOS = [
   { a: "c04", b: "c13", out: "c21", say: "蓝金残留 + 账本批次 → 供应链两端的编号对上了。" },
   { a: "c18", b: "c17", out: "c22", say: "刮痕 + 围剿原本 → 那个从不在场的人，其实一直在场。" },
-  { a: "c16", b: "c19", out: "c23", say: "旧案档案 + 遇害卷宗 → 线人的名字，从一开始就是假的。" },
+  { a: "c16", b: "c19", out: "c23", say: "旧案档案 + 遇害卷宗 → 还原铆钉卧底身份与牺牲经过。" },
   { a: "c12", b: "c13", out: "c24", say: "提纯线 + 批次账本 → 蓝金不是买来的，是造出来的。" },
   { a: "c19", b: "c20", out: "c25", say: "遇害卷宗 + 701 指纹 → 指纹是别人替他按上去的。" }
 ];
@@ -387,7 +527,7 @@ function log(msg, cls) {
 function closePanel(id) { $(id).classList.add("hidden"); }
 
 function closeAllPanels() {
-  ["dossierPanel", "interrogatePanel", "invPanel", "combinePanel", "evidenceBoardPanel", "endingPanel"].forEach(function (id) {
+  ["dossierPanel", "interrogatePanel", "invPanel", "combinePanel", "evidenceBoardPanel", "lorePanel", "endingPanel"].forEach(function (id) {
     $(id).classList.add("hidden");
   });
 }
@@ -864,6 +1004,10 @@ function log(msg, cls) {
 function refreshStatus() {
   _baseRefreshStatus();
   populateSearchLocations();
+  var fill = $("progressFill");
+  if (fill) fill.style.width = progress() + "%";
+  var brief = $("missionBrief");
+  if (brief && state) brief.textContent = "当前任务：" + STAGES[state.stage].tip;
   if (state) saveGame();
 }
 
@@ -913,6 +1057,11 @@ function searchEvidence() {
   } else {
     _baseSearchEvidence();
   }
+}
+
+function openLoreArchive() {
+  closeAllPanels();
+  $("lorePanel").classList.remove("hidden");
 }
 
 function openEvidenceBoard() {
