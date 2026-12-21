@@ -949,7 +949,14 @@ function hasSavedGame() {
     var raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
     var data = JSON.parse(raw);
-    return !!(data && data.state && data.state.role && data.state.clues && Array.isArray(data.state.logs));
+    var saved = data && data.state;
+    return !!(
+      saved &&
+      roleInfo[saved.role] &&
+      saved.clues && typeof saved.clues === "object" &&
+      Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < STAGES.length &&
+      Array.isArray(saved.logs)
+    );
   } catch (e) { return false; }
 }
 function discardSavedGame() {
@@ -960,11 +967,16 @@ function discardSavedGame() {
 function continueGame() {
   try {
     var data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-    if (!data || !data.state || !roleInfo[data.state.role] || !data.state.clues) throw new Error("存档无效");
+    if (!data || !data.state || !roleInfo[data.state.role] ||
+        !data.state.clues || typeof data.state.clues !== "object" ||
+        !Number.isInteger(data.state.stage) || data.state.stage < 0 || data.state.stage >= STAGES.length ||
+        !Array.isArray(data.state.logs)) throw new Error("存档无效");
     state = data.state;
-    state.logs = Array.isArray(state.logs) ? state.logs : [];
-    state.asked = state.asked || {};
-    state.flags = state.flags || { alarm:false, misdirect:false };
+    state.logs = state.logs.filter(function(entry){ return entry && typeof entry.msg === "string"; }).slice(-500);
+    state.asked = state.asked && typeof state.asked === "object" ? state.asked : {};
+    state.flags = state.flags && typeof state.flags === "object"
+      ? state.flags : { alarm:false, misdirect: state.role === "jiangting" };
+    state.searched = Number.isFinite(state.searched) ? state.searched : 0;
     closeAllPanels();
     $("scene-start").classList.add("hidden");
     $("scene-main").classList.remove("hidden");
